@@ -11,6 +11,20 @@ import { Header } from '../components/Header';
 import { Footer } from '../components/Footer';
 import jsPDF from 'jspdf';
 
+const getLanguageName = (code: string): string => {
+  const languageMap: Record<string, string> = {
+    'en-IN': 'English',
+    'hi-IN': 'Hindi',
+    'mr-IN': 'Marathi',
+    'gu-IN': 'Gujarati',
+    'kn-IN': 'Kannada',
+    'ta-IN': 'Tamil',
+    'te-IN': 'Telugu',
+    'ur-IN': 'Urdu',
+  };
+  return languageMap[code] || code;
+};
+
 export function DownloadPage() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -78,8 +92,8 @@ export function DownloadPage() {
 
         // Metadata
         doc.setFontSize(10);
-        doc.text(`From: ${sourceLanguage}`, margin, margin + 10);
-        doc.text(`To: ${targetLanguage}`, margin, margin + 15);
+        doc.text(`From: ${getLanguageName(sourceLanguage)}`, margin, margin + 10);
+        doc.text(`To: ${getLanguageName(targetLanguage)}`, margin, margin + 15);
         doc.text(`Original file: ${fileName || 'N/A'}`, margin, margin + 20);
 
         // Translated Content
@@ -179,8 +193,8 @@ export function DownloadPage() {
               Download Translation
             </h2>
             <p className="text-gray-600 mb-6">
-              Your content has been translated from <b>{sourceLanguage}</b> to{' '}
-              <b>{targetLanguage}</b>. Select your preferred download format below.
+              Your content has been translated from <b>{getLanguageName(sourceLanguage)}</b> to{' '}
+              <b>{getLanguageName(targetLanguage)}</b>. Select your preferred download format below.
             </p>
 
             <div className="border-t border-gray-200 pt-6">

@@ -13,7 +13,7 @@ export function App() {
   const [targetLanguage, setTargetLanguage] = useState<string>('hi-IN')
   const [translatedContent, setTranslatedContent] = useState<string>('')
   const [isLoading, setIsLoading] = useState<boolean>(false)
-  const [fileType, setFileType] = useState<'text' | 'audio' | null>(null)
+  const [fileType, setFileType] = useState<'text' | null>(null)
   const [fileName, setFileName] = useState<string>('')
   const [error, setError] = useState<string>('')
 
@@ -61,34 +61,28 @@ export function App() {
     return data.text as string
   }
 
-  const handleFileUpload = async (file: File, type: 'text' | 'audio') => {
+  const handleFileUpload = async (file: File, type: 'text') => {
     setIsLoading(true)
     setError('')
     setFileType(type)
     setFileName(file.name)
 
     try {
-      if (type === 'audio') {
-        setTranslatedContent(
-          'Audio file uploaded. Use Download → Audio option to generate MP3 from translated text.'
-        )
+      let textToTranslate = ''
+      const lower = file.name.toLowerCase()
+
+      if (lower.endsWith('.pdf')) {
+        textToTranslate = await extractPdfText(file)
       } else {
-        let textToTranslate = ''
-        const lower = file.name.toLowerCase()
-
-        if (lower.endsWith('.pdf')) {
-          textToTranslate = await extractPdfText(file)
-        } else {
-          textToTranslate = await file.text()
-        }
-
-        if (!textToTranslate.trim()) {
-          throw new Error('No text to translate in the uploaded file')
-        }
-
-        const result = await translateViaApi(textToTranslate)
-        setTranslatedContent(result)
+        textToTranslate = await file.text()
       }
+
+      if (!textToTranslate.trim()) {
+        throw new Error('No text to translate in the uploaded file')
+      }
+
+      const result = await translateViaApi(textToTranslate)
+      setTranslatedContent(result)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unknown error during translation')
       setTranslatedContent('')

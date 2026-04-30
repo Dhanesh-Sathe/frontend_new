@@ -2,13 +2,12 @@ import { useNavigate } from 'react-router-dom'
 import {
   Loader2Icon,
   FileTextIcon,
-  FileAudioIcon,
   DownloadIcon,
 } from 'lucide-react'
 interface TranslationOutputProps {
   content: string
   isLoading: boolean
-  fileType: 'text' | 'audio' | null
+  fileType: 'text' | null
   sourceLanguage?: string
   targetLanguage?: string
   fileName?: string
@@ -49,34 +48,17 @@ export function TranslationOutput({
       ) : (
         <div className="border rounded-md p-4">
           <div className="flex items-start">
-            {fileType === 'text' ? (
-              <FileTextIcon className="h-6 w-6 text-indigo-500 mr-3 mt-1" />
-            ) : (
-              <FileAudioIcon className="h-6 w-6 text-indigo-500 mr-3 mt-1" />
-            )}
+            <FileTextIcon className="h-6 w-6 text-indigo-500 mr-3 mt-1" />
             <div>
               <p className="text-gray-800">{content}</p>
-              {fileType === 'audio' && (
-                <div className="mt-4">
-                  <p className="text-sm text-gray-500 mb-2">Audio preview:</p>
-                  <div className="h-12 bg-gray-100 rounded-md flex items-center justify-center">
-                    <p className="text-gray-500 text-sm">
-                      Audio player would appear here
-                    </p>
-                  </div>
-                </div>
-              )}
               <div className="mt-4 flex space-x-3">
                 <button
                   onClick={() => {
-                    // Copy text functionality
-                    if (fileType === 'text') {
-                      navigator.clipboard.writeText(content)
-                    }
+                    navigator.clipboard.writeText(content)
                   }}
                   className="px-4 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 transition-colors"
                 >
-                  {fileType === 'text' ? 'Copy Text' : 'Play Audio'}
+                  Copy Text
                 </button>
                 <button
                   onClick={handleDownload}
